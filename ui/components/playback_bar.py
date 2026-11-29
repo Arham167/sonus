@@ -1,9 +1,17 @@
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QLabel, QSlider
-from PySide6.QtCore import Signal, Qt
-from PySide6.QtGui import QIcon
 import os
 
-base_dir = os.path.dirname(os.path.abspath((os.path.join(__file__, ".."))))
+from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import (
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSlider,
+    QVBoxLayout,
+    QWidget,
+)
+
+base_dir = os.path.dirname(os.path.abspath(os.path.join(__file__, "..")))
 assets_path = os.path.join(base_dir, "assets")
 icons_path = os.path.join(assets_path, "icons")
 

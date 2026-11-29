@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
 )
 
 
-class PlaylistMenu(QDialog):
+class PlaylistCreationMenu(QDialog):
     new_playlist = Signal(object, str)
 
     def __init__(self, song_path, parent = None):

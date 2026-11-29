@@ -1,6 +1,17 @@
-from PySide6.QtWidgets import QSizePolicy, QVBoxLayout, QHBoxLayout, QDialog, QLabel, QLineEdit, QPushButton, QFileDialog
-from PySide6.QtCore import QTimer, Qt, Signal
 import os
+
+from PySide6.QtCore import Qt, QTimer, Signal
+from PySide6.QtWidgets import (
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+)
+
 
 class ScanPopup(QDialog):
     scan_requested = Signal(str)

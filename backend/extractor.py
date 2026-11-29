@@ -1,4 +1,6 @@
-import os, time
+import os
+import time
+
 
 def extract_songs(songs, folder):
     songs_data = []

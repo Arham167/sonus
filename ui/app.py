@@ -1,5 +1,6 @@
-from PySide6.QtWidgets import QApplication
 import os
+
+from PySide6.QtWidgets import QApplication
 
 base_dir = os.path.abspath(os.path.dirname(__file__))
 style_dir_path = os.path.join(base_dir, "styles")

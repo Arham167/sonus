@@ -1,9 +1,8 @@
-import sqlite3
 import os
-import time
-import uuid
 import shutil
+import sqlite3
 import sys
+import uuid
 
 # Persistent user data, outside the packaged application.
 app_data_dir = os.path.join(
@@ -95,7 +94,7 @@ def add_song(cursor, name, artist, feat_artists, path):
         print("already exists")
 
 def add_artist(cursor, artist_name):
-    insert_artist_statement = """INSERT INTO artists(artist_id, artist_name) 
+    insert_artist_statement = """INSERT INTO artists(artist_id, artist_name)
                                  VALUES (?, ?)"""
     artist_id = artist_exists(cursor, artist_name)
 
@@ -115,14 +114,14 @@ def add_playlist(playlist_name):
 
             if playlist_exists(playlist_name) is None:
                 playlist_id = str(uuid.uuid4())
-                cursor.execute("""INSERT INTO playlists(playlist_id, playlist_name) 
+                cursor.execute("""INSERT INTO playlists(playlist_id, playlist_name)
                               VALUES (?, ?)""", (playlist_id, playlist_name))
 
                 return playlist_id
 
             else:
                 return False
-    
+
     except sqlite3.OperationalError as e:
         print(f"error happened: {e}")
 
@@ -142,13 +141,13 @@ def add_song_to_playlist(song_path, playlist_name):
                                     VALUES (?, ?)""", (playlist_id[0], song_id[0]))
 
             return True
-    
+
     except sqlite3.OperationalError as e:
         print(f"error happened .: {e}")
 
 def song_exists(cursor, path):
     search_song_statement = """SELECT 1
-                               FROM songs 
+                               FROM songs
                                WHERE path = ?
                                LIMIT 1"""
 
@@ -159,8 +158,8 @@ def song_exists(cursor, path):
         return song_id
 
 def artist_exists(cursor, artist_name):
-    search_artist_statement = """SELECT artist_id 
-                                 FROM artists 
+    search_artist_statement = """SELECT artist_id
+                                 FROM artists
                                  WHERE artist_name = ?"""
 
     cursor.execute(search_artist_statement, (artist_name,))
@@ -185,14 +184,14 @@ def playlist_exists(playlist_name):
 
             else:
                 return None
-    
+
     except sqlite3.OperationalError as e:
         print(f"error happened: {e}")
 
 def song_exists_in_playlist(cursor, song_id, playlist_id):
-    cursor.execute("""SELECT * FROM playlists_songs 
-                    WHERE song_id = ? 
-                    AND playlist_id = ? 
+    cursor.execute("""SELECT * FROM playlists_songs
+                    WHERE song_id = ?
+                    AND playlist_id = ?
                     LIMIT 1""", (song_id[0], playlist_id[0]))
     row = cursor.fetchone()
 
@@ -213,7 +212,7 @@ def get_songs_count():
             cursor = conn.cursor()
             cursor.execute("SELECT COUNT(*) AS TotalRows FROM songs")
             return cursor.fetchone()[0]
-    
+
     except sqlite3.OperationalError as e:
         print(f"error happened: {e}")
 
@@ -223,7 +222,7 @@ def get_artists_count():
             cursor = conn.cursor()
             cursor.execute("SELECT COUNT(*) AS TotalRows FROM artists")
             return cursor.fetchone()[0]
-    
+
     except sqlite3.OperationalError as e:
         print(f"error happened: {e}")
 
@@ -234,7 +233,7 @@ def get_all_song_paths():
             cursor.execute("SELECT path FROM songs")
 
             rows = cursor.fetchall()
-            
+
             paths = []
 
             for row in rows:
@@ -253,7 +252,7 @@ def get_all_artists():
             cursor.execute("SELECT * FROM artists")
 
             rows = cursor.fetchall()
-            
+
             artists = []
 
             for row in rows:
@@ -271,7 +270,7 @@ def get_all_playlists():
             cursor.execute("SELECT * FROM playlists")
 
             rows = cursor.fetchall()
-            
+
             playlists = []
 
             for row in rows:
@@ -347,7 +346,7 @@ def get_songs_from_playlist(playlist_id):
             return rows
 
     except sqlite3.OperationalError as e:
-        print(f"error happened: {e}")    
+        print(f"error happened: {e}")
 
 def get_artist_from_id(artist_id):
     try:

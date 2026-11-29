@@ -1,4 +1,6 @@
-import os, time
+import os
+import time
+
 
 def scan_folder(folder):
     allowed_extensions = [".mp3", ]

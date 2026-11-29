@@ -1,6 +1,8 @@
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QPushButton
-from PySide6.QtCore import Signal, Qt
+
 from ui.components.song_menu import SongMenu
+
 
 class SongButton(QPushButton):
     song_play_requested = Signal(str)

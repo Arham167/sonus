@@ -1,9 +1,10 @@
-from PySide6.QtWidgets import QWidget, QHBoxLayout, QLabel
-from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QPixmap
 import os
 
-base_dir = os.path.dirname(os.path.abspath((os.path.join(__file__, ".."))))
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QPixmap
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QWidget
+
+base_dir = os.path.dirname(os.path.abspath(os.path.join(__file__, "..")))
 assets_path = os.path.join(base_dir, "assets")
 icons_path = os.path.join(assets_path, "icons")
 
@@ -16,7 +17,7 @@ class TopBar(QWidget):
         self.songs_icon = QLabel()
         pixmap = QPixmap(os.path.join(icons_path, "songs_icon.svg"))
         self.songs_icon.setPixmap(pixmap.scaled(20, 20, Qt.KeepAspectRatio, Qt.SmoothTransformation))
-        
+
         self.artists_count_label = QLabel(f"{artists_count} Artists")
         self.artists_count_label.setObjectName("topBarLabel")
         self.artists_icon = QLabel()
@@ -31,7 +32,7 @@ class TopBar(QWidget):
         success_pixmap = QPixmap(os.path.join(icons_path, "scan_success_icon.svg"))
         scanning_pixmap = QPixmap(os.path.join(icons_path, "scanning_icon.svg"))
         self.success_pixmap = success_pixmap.scaled(20, 20, Qt.KeepAspectRatio, Qt.SmoothTransformation)
-        self.scanning_pixmap = scanning_pixmap.scaled(20, 20, Qt.KeepAspectRatio, Qt.SmoothTransformation)  
+        self.scanning_pixmap = scanning_pixmap.scaled(20, 20, Qt.KeepAspectRatio, Qt.SmoothTransformation)
         self.scan_status_icon = QLabel()
         self.scan_status_icon.setPixmap(self.success_pixmap)
 

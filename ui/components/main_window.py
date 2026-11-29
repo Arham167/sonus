@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QVBoxLayout, QWidget
 from ui.components.left_sidebar import LeftSideBar
 from ui.components.library_view import LibraryView
 from ui.components.playback_bar import PlaybackBar
-from ui.components.playlist_menu import PlaylistMenu
+from ui.components.playlist_creation_menu import PlaylistCreationMenu
 from ui.components.right_sidebar import RightSideBar
 from ui.components.top_bar import TopBar
 
@@ -13,7 +13,7 @@ class MainWindow(QMainWindow):
     artist_selected = Signal(str)
     song_selected = Signal(str)
     play_pause = Signal()
-    new_playlist = Signal(PlaylistMenu, object, str)
+    new_playlist = Signal(PlaylistCreationMenu, object, str)
     add_playlist = Signal(str, str)
     playlist_selected = Signal(str)
 
@@ -119,7 +119,7 @@ class MainWindow(QMainWindow):
         self.playback_bar.update_position(position)
 
     def create_new_playlist(self, song_path = None):
-        self.playlist_menu = PlaylistMenu(song_path)
+        self.playlist_menu = PlaylistCreationMenu(song_path)
         self.playlist_menu.show()
         self.playlist_menu.new_playlist.connect(lambda song_path, playlist_name: self.new_playlist.emit(self.playlist_menu, song_path, playlist_name))
 

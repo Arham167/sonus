@@ -1,14 +1,16 @@
 # Main orchestrator
 
-from database import database
-from backend.scanner import scan_folder
-from backend.extractor import extract_songs
-from backend.playback import play_song, pause_song
-from ui import app
-from ui.components import main_window, scan_folder_popup, playback_bar
-from PySide6.QtCore import QTimer, QThread, QObject, Signal, Slot, QUrl
-from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 import os
+
+from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot
+from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
+
+from backend.extractor import extract_songs
+from backend.playback import play_song
+from backend.scanner import scan_folder
+from database import database
+from ui import app
+from ui.components import main_window, scan_folder_popup
 
 # background worker for scanning folders
 
@@ -58,7 +60,7 @@ class ScanWorker(QObject):
 
                 self.finished.emit(songs_count, artists_count)
 
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError) as e:
             self.error.emit(str(e))
 
 class SonusApplication(QObject):
