@@ -4,12 +4,16 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QPushButton, QScrollArea, QVBoxLayout, QWidget
 
+from ui.components.artist_button import ArtistButton
+
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 assets_path = os.path.join(base_dir, "assets")
 icons_path = os.path.join(assets_path, "icons")
 
 class LeftSideBar(QScrollArea):
     artist_selected = Signal(str)
+    artist_play_requested = Signal(str)
+    artist_shuffle_requested = Signal(str)
     playlist_selected = Signal(str)
     new_playlist_requested = Signal()
 
@@ -72,16 +76,20 @@ class LeftSideBar(QScrollArea):
             if widget:
                 widget.deleteLater()
 
-        all_artists_button = QPushButton("All Artists")
+        all_artists_button = ArtistButton(name = "All Artists", artist_id = "all")
         all_artists_button.setObjectName("leftSideBarButton")
-        all_artists_button.clicked.connect(lambda checked = False, artist_id = "all": self.artist_selected.emit(artist_id))
+        all_artists_button.artist_selected.connect(lambda artist_id = "all": self.artist_selected.emit(artist_id))
+        all_artists_button.artist_play_requested.connect(lambda artist_id = "all": self.artist_play_requested.emit(artist_id))
+        all_artists_button.artist_shuffle_requested.connect(lambda artist_id = "all": self.artist_shuffle_requested.emit(artist_id))
 
         self.artist_layout.addWidget(all_artists_button, alignment = Qt.AlignLeft)
 
         for artist in artists:
-            button = QPushButton(artist[1])
+            button = ArtistButton(name = artist[1], artist_id = artist[0])
             button.setObjectName("leftSideBarButton")
-            button.clicked.connect(lambda checked = False, artist_id = artist[0]: self.artist_selected.emit(artist_id))
+            button.artist_selected.connect(lambda artist_id = artist[0]: self.artist_selected.emit(artist_id))
+            button.artist_play_requested.connect(lambda artist_id = artist[0]: self.artist_play_requested.emit(artist_id))
+            button.artist_shuffle_requested.connect(lambda artist_id = artist[0]: self.artist_shuffle_requested.emit(artist_id))
 
             self.artist_layout.addWidget(button, alignment = Qt.AlignLeft)
 

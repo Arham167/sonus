@@ -1,6 +1,7 @@
 # Main orchestrator
 
 import os
+import random
 
 from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -73,6 +74,8 @@ class SonusApplication(QObject):
 
         self.window = main_window.MainWindow(screen)
         self.window.artist_selected.connect(self.handle_artist_selection)
+        self.window.artist_play.connect(self.handle_artist_play)
+        # self.window.artist_shuffle.connect(self.handle_artist_shuffle)
         self.window.song_selected.connect(self.handle_song_double_click)
         self.window.play_pause.connect(self.handle_playback)
         self.window.new_playlist.connect(self.create_new_playlist)
@@ -81,11 +84,13 @@ class SonusApplication(QObject):
         self.window.showMaximized()
 
         self.player = QMediaPlayer()
+        self.song_queue = []
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
         self.player.playbackStateChanged.connect(self.on_playback_state_changed)
         self.player.durationChanged.connect(self.on_duration_changed)
         self.player.positionChanged.connect(self.on_position_changed)
+        self.player.mediaStatusChanged.connect(self.play_next_song)
 
         folder = database.get_settings("music_folder")
 
@@ -190,7 +195,83 @@ class SonusApplication(QObject):
             artist = database.get_artist_from_id(artist_id)
             self.window.update_library_view_single(artist, songs, playlists)
 
+    def handle_artist_play(self, artist_id):
+        if artist_id == "all":
+            self.make_all_artist_queue(database.get_all_artists())
+        else:
+            self.make_single_artist_queue(artist_id)
+
+        print(self.song_queue)
+
+        play_song(self.player, self.song_queue[0])
+        self.is_playing = True
+        self.window.update_playback_state(self.is_playing)
+
+        song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
+        self.window.update_playback_label(song, artist, feat_artists)
+
+    # def handle_artist_shuffle(self, artist_id):
+    #     playlists = database.get_all_playlists()
+
+    #     if artist_id == "all":
+    #         songs = database.get_all_songs()
+    #         artists = database.get_all_artists()
+    #         self.window.update_library_view_all(artists, songs, playlists)
+    #     else:
+    #         songs = database.get_songs_from_artist(artist_id)
+    #         artist = database.get_artist_from_id(artist_id)
+    #         self.window.update_library_view_single(artist, songs, playlists)
+
+    #     if songs:
+    #         self.song_queue = []
+    #         for song in songs:
+    #             self.song_queue.append(song[4])
+    #         print(self.song_queue)
+
+    #         play_song(self.player, self.song_queue[0])
+    #         self.is_playing = True
+    #         self.window.update_playback_state(self.is_playing)
+
+    #         song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
+    #         self.window.update_playback_label(song, artist, feat_artists)
+
+    def make_single_artist_queue(self, artist_id):
+        songs = database.get_songs_from_artist(artist_id)
+        artist = database.get_artist_from_id(artist_id)
+        playlists = database.get_all_playlists()
+        self.window.update_library_view_single(artist, songs, playlists)
+
+        if songs:
+            self.song_queue = []
+            for song in songs:
+                self.song_queue.append(song[4])
+
+    def make_all_artist_queue(self, artists):
+        songs = database.get_all_songs()
+        playlists = database.get_all_playlists()
+        self.window.update_library_view_all(artists, songs, playlists)
+
+        if songs:
+            self.song_queue = []
+            for song in songs:
+                self.song_queue.append(song[4])
+
+    def play_next_song(self, status):
+        if status == QMediaPlayer.MediaStatus.EndOfMedia and self.song_queue:
+            self.song_queue.pop(0)
+
+            if self.song_queue:
+                print(self.song_queue)
+                play_song(self.player, self.song_queue[0])
+                self.is_playing = True
+                self.window.update_playback_state(self.is_playing)
+
+                song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
+                self.window.update_playback_label(song, artist, feat_artists)
+
     def handle_song_double_click(self, path):
+        self.song_queue = []
+
         play_song(self.player, path)
         self.is_playing = True
         self.window.update_playback_state(self.is_playing)

@@ -11,6 +11,8 @@ from ui.components.top_bar import TopBar
 
 class MainWindow(QMainWindow):
     artist_selected = Signal(str)
+    artist_play = Signal(str)
+    artist_shuffle = Signal(str)
     song_selected = Signal(str)
     play_pause = Signal()
     new_playlist = Signal(PlaylistCreationMenu, object, str)
@@ -42,6 +44,8 @@ class MainWindow(QMainWindow):
         self.left_sidebar = LeftSideBar()
         inner_left_layout.addWidget(self.left_sidebar)
         self.left_sidebar.artist_selected.connect(self.handle_artist_selection)
+        self.left_sidebar.artist_play_requested.connect(self.handle_artist_play)
+        self.left_sidebar.artist_shuffle_requested.connect(self.handle_artist_shuffle)
         self.left_sidebar.playlist_selected.connect(self.handle_playlist_selection)
         self.left_sidebar.new_playlist_requested.connect(self.create_new_playlist)
 
@@ -93,6 +97,12 @@ class MainWindow(QMainWindow):
 
     def handle_artist_selection(self, artist_id):
         self.artist_selected.emit(artist_id)
+
+    def handle_artist_play(self, artist_id):
+        self.artist_play.emit(artist_id)
+
+    def handle_artist_shuffle(self, artist_id):
+        self.artist_shuffle.emit(artist_id)
 
     def update_library_view_single(self, artist, songs, playlists):
         self.library_view.display_songs_from_artist(artist, songs, playlists)

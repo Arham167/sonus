@@ -381,7 +381,7 @@ def get_song_and_artist_from_path(path):
             get_statement = """SELECT * FROM songs WHERE path = ?"""
             cursor.execute(get_statement, (path,))
             row = cursor.fetchone()
-            song = row[1].split(".")[0]
+            song = os.path.splitext(row[1])[0]
             artist = get_artist_from_id(row[2])[0]
             feat_artist = row[3]
 
