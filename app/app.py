@@ -75,7 +75,7 @@ class SonusApplication(QObject):
         self.window = main_window.MainWindow(screen)
         self.window.artist_selected.connect(self.handle_artist_selection)
         self.window.artist_play.connect(self.handle_artist_play)
-        # self.window.artist_shuffle.connect(self.handle_artist_shuffle)
+        self.window.artist_shuffle.connect(self.handle_artist_shuffle)
         self.window.song_selected.connect(self.handle_song_double_click)
         self.window.play_pause.connect(self.handle_playback)
         self.window.new_playlist.connect(self.create_new_playlist)
@@ -201,39 +201,23 @@ class SonusApplication(QObject):
         else:
             self.make_single_artist_queue(artist_id)
 
-        print(self.song_queue)
+        self.play_queue()
 
-        play_song(self.player, self.song_queue[0])
-        self.is_playing = True
-        self.window.update_playback_state(self.is_playing)
+    def handle_artist_shuffle(self, artist_id):
+        if artist_id == "all":
+            ...
 
-        song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
-        self.window.update_playback_label(song, artist, feat_artists)
+        else:
+            self.shuffle_single_artist(artist_id)
 
-    # def handle_artist_shuffle(self, artist_id):
-    #     playlists = database.get_all_playlists()
+        self.play_queue()
 
-    #     if artist_id == "all":
-    #         songs = database.get_all_songs()
-    #         artists = database.get_all_artists()
-    #         self.window.update_library_view_all(artists, songs, playlists)
-    #     else:
-    #         songs = database.get_songs_from_artist(artist_id)
-    #         artist = database.get_artist_from_id(artist_id)
-    #         self.window.update_library_view_single(artist, songs, playlists)
+    def shuffle_single_artist(self, artist_id):
+        self.make_single_artist_queue(artist_id)
+        self.song_queue = random.sample(self.song_queue, len(self.song_queue))
 
-    #     if songs:
-    #         self.song_queue = []
-    #         for song in songs:
-    #             self.song_queue.append(song[4])
-    #         print(self.song_queue)
-
-    #         play_song(self.player, self.song_queue[0])
-    #         self.is_playing = True
-    #         self.window.update_playback_state(self.is_playing)
-
-    #         song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
-    #         self.window.update_playback_label(song, artist, feat_artists)
+    def shuffle_all_artists(self, artists):
+        ...
 
     def make_single_artist_queue(self, artist_id):
         songs = database.get_songs_from_artist(artist_id)
@@ -256,18 +240,21 @@ class SonusApplication(QObject):
             for song in songs:
                 self.song_queue.append(song[4])
 
+    def play_queue(self):
+        if self.song_queue:
+            play_song(self.player, self.song_queue[0])
+            self.is_playing = True
+            self.window.update_playback_state(self.is_playing)
+
+            song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
+            self.window.update_playback_label(song, artist, feat_artists)
+
     def play_next_song(self, status):
         if status == QMediaPlayer.MediaStatus.EndOfMedia and self.song_queue:
             self.song_queue.pop(0)
 
             if self.song_queue:
-                print(self.song_queue)
-                play_song(self.player, self.song_queue[0])
-                self.is_playing = True
-                self.window.update_playback_state(self.is_playing)
-
-                song, artist, feat_artists = database.get_song_and_artist_from_path(self.song_queue[0])
-                self.window.update_playback_label(song, artist, feat_artists)
+                self.play_queue()
 
     def handle_song_double_click(self, path):
         self.song_queue = []
