@@ -4,7 +4,6 @@ from PySide6.QtWidgets import QMenu
 
 class ArtistMenu(QMenu):
     play_requested = Signal(str)
-
     shuffle_requested = Signal(str)
     add_requested = Signal(str, str)
     new_requested = Signal(str)

@@ -206,6 +206,20 @@ def delete_song(cursor, path):
                           WHERE path = ?"""
     cursor.execute(delete_statement, (path,))
 
+def delete_playlist(playlist_id):
+    try:
+        with sqlite3.connect(db_path) as conn:
+            cursor = conn.cursor()
+
+            cursor.execute("DELETE FROM playlists WHERE playlist_id = ?", (playlist_id,))
+            cursor.execute("DELETE FROM playlists_songs WHERE playlist_id = ?", (playlist_id,))
+
+            return True
+
+    except sqlite3.OperationalError as e:
+        print(f"error happened: {e}")
+        return False
+
 def get_songs_count():
     try:
         with sqlite3.connect(db_path) as conn:

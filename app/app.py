@@ -81,6 +81,9 @@ class SonusApplication(QObject):
         self.window.new_playlist.connect(self.create_new_playlist)
         self.window.add_playlist.connect(self.add_to_playlist)
         self.window.playlist_selected.connect(self.handle_playlist_selection)
+        self.window.playlist_play.connect(self.handle_playlist_play)
+        self.window.playlist_shuffle.connect(self.handle_playlist_shuffle)
+        self.window.playlist_delete.connect(self.handle_playlist_delete)
         self.window.showMaximized()
 
         self.player = QMediaPlayer()
@@ -311,6 +314,16 @@ class SonusApplication(QObject):
             song_names.append(song_name)
 
         self.window.update_library_view_playlist(song_names)
+
+    def handle_playlist_play(self, playlist_id):
+        ...
+
+    def handle_playlist_shuffle(self, playlist_id):
+        ...
+
+    def handle_playlist_delete(self, playlist_id):
+        if database.delete_playlist(playlist_id):
+            self.background_scan(database.get_settings("music_folder"))
 
     def run(self):
         self.application.exec()

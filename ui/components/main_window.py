@@ -18,6 +18,9 @@ class MainWindow(QMainWindow):
     new_playlist = Signal(PlaylistCreationMenu, object, str)
     add_playlist = Signal(str, str)
     playlist_selected = Signal(str)
+    playlist_play = Signal(str)
+    playlist_shuffle = Signal(str)
+    playlist_delete = Signal(str)
 
     def __init__(self, screen):
         super().__init__()
@@ -47,7 +50,10 @@ class MainWindow(QMainWindow):
         self.left_sidebar.artist_play_requested.connect(self.handle_artist_play)
         self.left_sidebar.artist_shuffle_requested.connect(self.handle_artist_shuffle)
         self.left_sidebar.playlist_selected.connect(self.handle_playlist_selection)
+        self.left_sidebar.playlist_play_requested.connect(self.handle_playlist_play)
+        self.left_sidebar.playlist_shuffle_requested.connect(self.handle_playlist_shuffle)
         self.left_sidebar.new_playlist_requested.connect(self.create_new_playlist)
+        self.left_sidebar.playlist_delete_requested.connect(self.handle_playlist_delete)
 
         self.library_view = LibraryView()
         inner_mid_layout.addWidget(self.library_view)
@@ -138,6 +144,15 @@ class MainWindow(QMainWindow):
 
     def handle_playlist_selection(self, playlist_id):
         self.playlist_selected.emit(playlist_id)
+
+    def handle_playlist_play(self, playlist_id):
+        self.playlist_play.emit(playlist_id)
+
+    def handle_playlist_shuffle(self, playlist_id):
+        self.playlist_shuffle.emit(playlist_id)
+
+    def handle_playlist_delete(self, playlist_id):
+        self.playlist_delete.emit(playlist_id)
 
     def update_library_view_playlist(self, songs):
         self.library_view.display_playlist_songs(songs)

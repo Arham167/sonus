@@ -9,7 +9,7 @@ a = Analysis(
     ['run_sonus.py'],
     pathex=['.'],
     binaries=[],
-    datas=[('ui', 'ui'), ('database/schema.sql', 'database'), ('database/sonus.db', 'database')],
+    datas=[('ui', 'ui'), ('database/schema.sql', 'database')],
     hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},

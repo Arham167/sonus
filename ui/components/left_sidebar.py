@@ -5,6 +5,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QPushButton, QScrollArea, QVBoxLayout, QWidget
 
 from ui.components.artist_button import ArtistButton
+from ui.components.playlist_button import PlaylistButton
 
 base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 assets_path = os.path.join(base_dir, "assets")
@@ -15,7 +16,11 @@ class LeftSideBar(QScrollArea):
     artist_play_requested = Signal(str)
     artist_shuffle_requested = Signal(str)
     playlist_selected = Signal(str)
+    playlist_play_requested = Signal(str)
+    playlist_shuffle_requested = Signal(str)
     new_playlist_requested = Signal()
+    playlist_delete_requested = Signal(str)
+
 
     def __init__(self, parent = None):
         super().__init__(parent)
@@ -96,29 +101,26 @@ class LeftSideBar(QScrollArea):
         self.artist_layout.addStretch()
 
     def populate_playlists(self, playlists):
-        if playlists is None:
-            new_playlist_button = QPushButton("<New Playlist>")
-            new_playlist_button.setObjectName("leftSideBarButton")
-            self.playlist_layout.addWidget(new_playlist_button, alignment = Qt.AlignLeft)
-            new_playlist_button.clicked.connect(lambda checked = False: self.new_playlist_requested.emit())
+        while self.playlist_layout.count():
+            item = self.playlist_layout.takeAt(0)
+            widget = item.widget()
+            if widget:
+                widget.deleteLater()
 
-        else:
-            for i in reversed(range(self.playlist_layout.count())):
-                widget = self.playlist_layout.itemAt(i).widget()
-                if widget:
-                    widget.deleteLater()
+        for playlist in playlists:
+            button = PlaylistButton(playlist[0], playlist[1])
+            button.setObjectName("leftSideBarButton")
+            button.playlist_selected.connect(lambda playlist_id = playlist[0]: self.playlist_selected.emit(playlist_id))
+            button.playlist_play_requested.connect(lambda playlist_id = playlist[0]: self.playlist_play_requested.emit(playlist_id))
+            button.playlist_shuffle_requested.connect(lambda playlist_id = playlist[0]: self.playlist_shuffle_requested.emit(playlist_id))
+            button.playlist_delete_requested.connect(lambda playlist_id = playlist[0]: self.playlist_delete_requested.emit(playlist_id))
 
-            for playlist in playlists:
-                button = QPushButton(playlist[1])
-                button.setObjectName("leftSideBarButton")
-                button.clicked.connect(lambda checked = False, playlist_id = playlist[0]: self.playlist_selected.emit(playlist_id))
+            self.playlist_layout.addWidget(button, alignment = Qt.AlignLeft)
 
-                self.playlist_layout.addWidget(button, alignment = Qt.AlignLeft)
+        new_playlist_button = QPushButton("<New Playlist>")
+        new_playlist_button.setObjectName("leftSideBarButton")
+        self.playlist_layout.addWidget(new_playlist_button, alignment = Qt.AlignLeft)
+        new_playlist_button.clicked.connect(lambda checked = False: self.new_playlist_requested.emit())
 
-            new_playlist_button = QPushButton("<New Playlist>")
-            new_playlist_button.setObjectName("leftSideBarButton")
-            self.playlist_layout.addWidget(new_playlist_button, alignment = Qt.AlignLeft)
-            new_playlist_button.clicked.connect(lambda checked = False: self.new_playlist_requested.emit())
-
-            self.playlist_layout.addStretch()
+        self.playlist_layout.addStretch()
 
