@@ -40,7 +40,7 @@ class ArtistButton(QPushButton):
         self.new_playlist_requested.emit(artist_id)
 
     def add_to_playlist(self, artist_id, playlist_name):
-        self.add_to_playlist_requested.emit(artist_id, playlist_name)
+        self.add_to_playlist_requested.emit(playlist_name, artist_id)
 
     def mouseDoubleClickEvent(self, event):
         self.artist_play_requested.emit(self.artist_id)

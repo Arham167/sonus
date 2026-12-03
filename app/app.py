@@ -79,7 +79,8 @@ class SonusApplication(QObject):
         self.window.song_selected.connect(self.handle_song_double_click)
         self.window.play_pause.connect(self.handle_playback)
         self.window.new_playlist.connect(self.create_new_playlist)
-        self.window.add_playlist.connect(self.add_to_playlist)
+        self.window.add_song.connect(self.add_song_to_playlist)
+        self.window.add_artist.connect(self.add_artist_to_playlist)
         self.window.playlist_selected.connect(self.handle_playlist_selection)
         self.window.playlist_play.connect(self.handle_playlist_play)
         self.window.playlist_shuffle.connect(self.handle_playlist_shuffle)
@@ -302,8 +303,12 @@ class SonusApplication(QObject):
         else:
             menu.label.setText("Playlist already exists")
 
-    def add_to_playlist(self, song_path, playlist_name):
+    def add_song_to_playlist(self, song_path, playlist_name):
         if database.playlist_exists(playlist_name) and database.add_song_to_playlist(song_path, playlist_name):
+                print("yes")
+
+    def add_artist_to_playlist(self, artist_id, playlist_name):
+        if database.playlist_exists(playlist_name) and database.add_artist_to_playlist(artist_id, playlist_name):
                 print("yes")
 
     def handle_playlist_selection(self, playlist_id):

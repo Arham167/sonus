@@ -145,6 +145,31 @@ def add_song_to_playlist(song_path, playlist_name):
     except sqlite3.OperationalError as e:
         print(f"error happened .: {e}")
 
+def add_artist_to_playlist(artist_id, playlist_name):
+    try:
+        with sqlite3.connect(db_path) as conn:
+            cursor = conn.cursor()
+            print("yes")
+
+            playlist_id = playlist_exists(playlist_name)
+
+            if not playlist_id:
+                playlist_id = add_playlist(playlist_name)
+
+            songs = get_songs_from_artist(artist_id)
+
+            for song in songs:
+                song_id = song[0]
+
+                if not song_exists_in_playlist(cursor, (song_id,), playlist_id):
+                    cursor.execute("""INSERT INTO playlists_songs(playlist_id, song_id)
+                                        VALUES (?, ?)""", (playlist_id[0], song_id))
+
+            return True
+
+    except sqlite3.OperationalError as e:
+        print(f"error happened .: {e}")
+
 def song_exists(cursor, path):
     search_song_statement = """SELECT 1
                                FROM songs
