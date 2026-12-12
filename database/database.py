@@ -383,7 +383,7 @@ def get_songs_from_playlist(playlist_id):
                             JOIN songs ON songs.song_id = playlists_songs.song_id
                             JOIN artists on artists.artist_id = songs.artist
                             WHERE playlists_songs.playlist_id = ?
-                            ORDER BY artists.artist_name COLLATE NOCASE
+                            ORDER BY artists.artist_name COLLATE NOCASE, songs.name COLLATE NOCASE
                             """
             cursor.execute(get_statement, (playlist_id,))
             rows = cursor.fetchall()
@@ -402,6 +402,19 @@ def get_artist_from_id(artist_id):
             artist = cursor.fetchone()
 
             return artist
+
+    except sqlite3.OperationalError as e:
+        print(f"error happened: {e}")
+
+def get_playlist_from_id(playlist_id):
+    try:
+        with sqlite3.connect(db_path) as conn:
+            cursor = conn.cursor()
+            get_statement = """SELECT * FROM playlists WHERE playlist_id = ? LIMIT 1"""
+            cursor.execute(get_statement, (playlist_id,))
+            playlist = cursor.fetchone()
+
+            return playlist
 
     except sqlite3.OperationalError as e:
         print(f"error happened: {e}")

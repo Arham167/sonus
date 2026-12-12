@@ -344,7 +344,14 @@ class SonusApplication(QObject):
         self.window.update_library_view_playlist(song_names)
 
     def handle_playlist_play(self, playlist_id):
-        ...
+        if database.get_playlist_from_id(playlist_id):
+            self.song_queue = []
+            song_ids = database.get_songs_from_playlist(playlist_id)
+            for song in song_ids:
+                song_path = database.get_song_from_id(song[0])[4]
+                self.song_queue.append(song_path)
+
+            self.play_queue()
 
     def handle_playlist_shuffle(self, playlist_id):
         ...
