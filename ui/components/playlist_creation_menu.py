@@ -13,9 +13,10 @@ from PySide6.QtWidgets import (
 class PlaylistCreationMenu(QDialog):
     new_playlist = Signal(object, str)
 
-    def __init__(self, song_path, parent = None):
+    def __init__(self, song_path, artist_id, parent = None):
         super().__init__(parent)
         self.song_path = song_path
+        self.artist_id = artist_id
 
         self.setWindowTitle("New Playlist")
 

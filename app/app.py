@@ -79,6 +79,8 @@ class SonusApplication(QObject):
         self.window.song_selected.connect(self.handle_song_double_click)
         self.window.play_pause.connect(self.handle_playback)
         self.window.new_playlist.connect(self.create_new_playlist)
+        self.window.new_playlist_with_song.connect(self.create_new_playlist_with_song)
+        self.window.new_playlist_with_artist.connect(self.create_new_playlist_with_artist)
         self.window.add_song.connect(self.add_song_to_playlist)
         self.window.add_artist.connect(self.add_artist_to_playlist)
         self.window.playlist_selected.connect(self.handle_playlist_selection)
@@ -291,12 +293,33 @@ class SonusApplication(QObject):
 
     def create_new_playlist(self, menu, song_path, playlist_name):
         if database.add_playlist(playlist_name):
+            self.background_scan(database.get_settings("music_folder"))
+            menu.close()
+        else:
+            menu.label.setText("Playlist already exists")
+
+    def create_new_playlist_with_song(self, menu, song_path, playlist_name):
+        if database.add_playlist(playlist_name):
             if song_path is not None:
                 if database.add_song_to_playlist(song_path, playlist_name):
                     menu.close()
                     self.background_scan(database.get_settings("music_folder"))
                 else:
                     menu.label.setText("Song already exists in playlist")
+            else:
+                self.background_scan(database.get_settings("music_folder"))
+                menu.close()
+        else:
+            menu.label.setText("Playlist already exists")
+
+    def create_new_playlist_with_artist(self, menu, artist_id, playlist_name):
+        if database.add_playlist(playlist_name):
+            if artist_id is not None:
+                if database.add_artist_to_playlist(artist_id, playlist_name):
+                    menu.close()
+                    self.background_scan(database.get_settings("music_folder"))
+                else:
+                    menu.label.setText("Artist already exists in playlist")
             else:
                 self.background_scan(database.get_settings("music_folder"))
                 menu.close()

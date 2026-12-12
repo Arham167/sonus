@@ -103,7 +103,6 @@ def add_artist(cursor, artist_name):
         cursor.execute(insert_artist_statement, (artist_id, artist_name))
 
         return artist_id
-
     else:
         return artist_id[0]
 
@@ -378,7 +377,14 @@ def get_songs_from_playlist(playlist_id):
     try:
         with sqlite3.connect(db_path) as conn:
             cursor = conn.cursor()
-            get_statement = """SELECT song_id FROM playlists_songs WHERE playlist_id = ?"""
+            get_statement = """
+                            SELECT playlists_songs.song_id
+                            FROM playlists_songs
+                            JOIN songs ON songs.song_id = playlists_songs.song_id
+                            JOIN artists on artists.artist_id = songs.artist
+                            WHERE playlists_songs.playlist_id = ?
+                            ORDER BY artists.artist_name COLLATE NOCASE
+                            """
             cursor.execute(get_statement, (playlist_id,))
             rows = cursor.fetchall()
 

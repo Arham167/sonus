@@ -98,6 +98,7 @@ class LeftSideBar(QScrollArea):
             button.artist_play_requested.connect(lambda artist_id = artist[0]: self.artist_play_requested.emit(artist_id))
             button.artist_shuffle_requested.connect(lambda artist_id = artist[0]: self.artist_shuffle_requested.emit(artist_id))
             button.add_to_playlist_requested.connect(lambda playlist_name, artist_id = artist[0]: self.artist_add_to_playlist_requested.emit(artist_id, playlist_name))
+            button.new_playlist_requested.connect(lambda artist_id = artist[0]: self.artist_new_playlist_requested.emit(artist_id))
 
             self.artist_layout.addWidget(button, alignment = Qt.AlignLeft)
 

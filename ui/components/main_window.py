@@ -16,7 +16,9 @@ class MainWindow(QMainWindow):
     add_artist = Signal(str, str)
     song_selected = Signal(str)
     play_pause = Signal()
-    new_playlist = Signal(PlaylistCreationMenu, object, str)
+    new_playlist = Signal(PlaylistCreationMenu, str)
+    new_playlist_with_song = Signal(PlaylistCreationMenu, object, str)
+    new_playlist_with_artist = Signal(PlaylistCreationMenu, object, str)
     add_song = Signal(str, str)
     playlist_selected = Signal(str)
     playlist_play = Signal(str)
@@ -51,6 +53,7 @@ class MainWindow(QMainWindow):
         self.left_sidebar.artist_play_requested.connect(self.handle_artist_play)
         self.left_sidebar.artist_shuffle_requested.connect(self.handle_artist_shuffle)
         self.left_sidebar.artist_add_to_playlist_requested.connect(self.add_artist_to_playlist)
+        self.left_sidebar.artist_new_playlist_requested.connect(self.create_new_playlist_with_artist)
         self.left_sidebar.playlist_selected.connect(self.handle_playlist_selection)
         self.left_sidebar.playlist_play_requested.connect(self.handle_playlist_play)
         self.left_sidebar.playlist_shuffle_requested.connect(self.handle_playlist_shuffle)
@@ -60,7 +63,7 @@ class MainWindow(QMainWindow):
         self.library_view = LibraryView()
         inner_mid_layout.addWidget(self.library_view)
         self.library_view.song_selected.connect(self.handle_song_double_click)
-        self.library_view.new_playlist.connect(self.create_new_playlist)
+        self.library_view.new_playlist.connect(self.create_new_playlist_with_song)
         self.library_view.add_playlist.connect(self.add_song_to_playlist)
 
         self.right_sidebar = RightSideBar()
@@ -136,10 +139,20 @@ class MainWindow(QMainWindow):
     def update_seek_bar_position(self, position):
         self.playback_bar.update_position(position)
 
-    def create_new_playlist(self, song_path = None):
-        self.playlist_menu = PlaylistCreationMenu(song_path)
+    def create_new_playlist(self):
+        self.playlist_menu = PlaylistCreationMenu(None, None)
         self.playlist_menu.show()
-        self.playlist_menu.new_playlist.connect(lambda song_path, playlist_name: self.new_playlist.emit(self.playlist_menu, song_path, playlist_name))
+        self.playlist_menu.new_playlist.connect(lambda song_path, playlist_name: self.new_playlist.emit(self.playlist_menu, playlist_name))
+
+    def create_new_playlist_with_song(self, song_path = None):
+        self.playlist_menu = PlaylistCreationMenu(song_path, None)
+        self.playlist_menu.show()
+        self.playlist_menu.new_playlist.connect(lambda song_path, playlist_name: self.new_playlist_with_song.emit(self.playlist_menu, song_path, playlist_name))
+
+    def create_new_playlist_with_artist(self, artist_id):
+        self.playlist_menu = PlaylistCreationMenu(None, artist_id)
+        self.playlist_menu.show()
+        self.playlist_menu.new_playlist.connect(lambda song_path, playlist_name: self.new_playlist_with_artist.emit(self.playlist_menu, artist_id, playlist_name))
 
     def add_song_to_playlist(self, song_path, playlist_name):
         self.add_song.emit(song_path, playlist_name)
