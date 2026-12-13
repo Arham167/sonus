@@ -2,6 +2,7 @@
 
 import os
 import random
+from collections import defaultdict, deque
 
 from PySide6.QtCore import QObject, QThread, QTimer, Signal, Slot
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -354,11 +355,70 @@ class SonusApplication(QObject):
             self.play_queue()
 
     def handle_playlist_shuffle(self, playlist_id):
-        ...
+        song_ids = database.get_songs_from_playlist(playlist_id)
+        songs = [database.get_song_from_id(row[0]) for row in song_ids]
+
+        self.song_queue = self.artist_cooldown_shuffle(songs)
+        self.play_queue()
 
     def handle_playlist_delete(self, playlist_id):
         if database.delete_playlist(playlist_id):
             self.background_scan(database.get_settings("music_folder"))
+
+    @staticmethod
+    def artist_cooldown_shuffle(songs):
+        by_artist = defaultdict(list)
+        for song in songs:
+            by_artist[song[2]].append(song[4])
+
+        if not by_artist:
+            return []
+
+        if len(by_artist) < 3:
+            paths = [path for tracks in by_artist.values() for path in tracks]
+            random.shuffle(paths)
+            return paths
+
+        for tracks in by_artist.values():
+            random.shuffle(tracks)
+
+        artist_counts = {artist: len(tracks) for artist, tracks in by_artist.items()}
+        scheduled = {artist: 0 for artist in by_artist}
+        total_songs = sum(artist_counts.values())
+
+        recent = deque(maxlen = (len(by_artist) - 1))
+        queue = []
+
+        while len(queue) < total_songs:
+            available = [
+                artist for artist, tracks in by_artist.items()
+                if tracks and artist not in recent
+            ]
+
+            if not available:
+                available = [
+                    artist for artist, tracks in by_artist.items()
+                    if tracks and (not recent or artist != recent[-1])
+                ]
+
+
+            if not available:
+                available = [artist for artist, tracks in by_artist.items() if tracks]
+
+            if not queue:
+                artist = random.choices(available, weights = [artist_counts[a] for a in available], k = 1,)[0]
+            else:
+                turn = len(queue) + 1
+                most_due = max(turn * artist_counts[a] - scheduled[a] * total_songs for a in available)
+                tied = [a for a in available
+                        if turn * artist_counts[a] - scheduled[a] * total_songs == most_due]
+                artist = random.choice(tied)
+
+            queue.append(by_artist[artist].pop())
+            scheduled[artist] += 1
+            recent.append(artist)
+
+        return queue
 
     def run(self):
         self.application.exec()
