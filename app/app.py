@@ -386,7 +386,7 @@ class SonusApplication(QObject):
         scheduled = {artist: 0 for artist in by_artist}
         total_songs = sum(artist_counts.values())
 
-        recent = deque(maxlen = (len(by_artist) - 1))
+        recent = deque(maxlen = 2)
         queue = []
 
         while len(queue) < total_songs:
@@ -418,6 +418,7 @@ class SonusApplication(QObject):
             scheduled[artist] += 1
             recent.append(artist)
 
+        print(queue)
         return queue
 
     def run(self):
