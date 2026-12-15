@@ -418,7 +418,6 @@ class SonusApplication(QObject):
             scheduled[artist] += 1
             recent.append(artist)
 
-        print(queue)
         return queue
 
     def run(self):
